@@ -1,0 +1,4 @@
+# Files that intentionally mention secret *names* or empty placeholder slots.
+# Real secrets must never live here — only documentation / env matrix.
+.env.example
+src/lib/env-keys.ts

@@ -1,0 +1,125 @@
+// Brand System Builder — core domain models (Phase 1)
+// BetterAuth may add/adjust auth tables in Phase 4; AuthSession is the PRD-shaped baseline.
+// Purchase is provider-agnostic (Lemon Squeezy, Paystack, future Stripe).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Free tier (no account)
+// Status arc (skips payment_*): started | onboarding | interview_in_progress |
+// interview_complete | generating | review | download_ready | complete
+// ---------------------------------------------------------------------------
+model FreeLead {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  onboardingData    Json?
+  interviewData     Json?
+  generatedDocs     Json?
+  approvedDocs      Json?
+  downloadUrl       String?
+  downloadExpiry    DateTime?
+  status            String    @default("started")
+  followUpSentAt    DateTime?
+  convertedToUserId String?
+  convertedToUser   User?     @relation(fields: [convertedToUserId], references: [id], onDelete: SetNull)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([status])
+  @@index([convertedToUserId])
+}
+
+// ---------------------------------------------------------------------------
+// Paid account
+// country: ISO-ish code used for payment routing (NG → Paystack, else Lemon)
+// passwordHash: baseline for email/password; BetterAuth adapter may supersede
+// ---------------------------------------------------------------------------
+model User {
+  id            String        @id @default(cuid())
+  email         String        @unique
+  name          String
+  passwordHash  String?
+  emailVerified Boolean       @default(false)
+  country       String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  authSessions AuthSession[]
+  purchases    Purchase[]
+  sessions     Session[]
+  freeLeads    FreeLead[]
+}
+
+// BetterAuth may introduce its own session/account tables in Phase 4.
+// Keep this PRD-shaped model until auth wiring decides the final shape.
+model AuthSession {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Payments (ports & adapters — no vendor-specific columns)
+// type: full | refresh
+// provider: lemon_squeezy | paystack | stripe (later)
+// status: pending | paid | failed | refunded
+// amount: minor or major units as defined by PaymentService (document at wire-up)
+// currency: USD | NGN
+// ---------------------------------------------------------------------------
+model Purchase {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider        String
+  providerOrderId String
+  type            String   @default("full")
+  amount          Int
+  currency        String
+  status          String   @default("pending")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  session Session?
+
+  @@unique([provider, providerOrderId])
+  @@index([userId])
+  @@index([status])
+}
+
+// ---------------------------------------------------------------------------
+// Paid brand-building run (one session per purchase)
+// Status: onboarding → payment_pending → payment_complete → interview_in_progress
+// → interview_complete → generating → review → download_ready → complete
+// ---------------------------------------------------------------------------
+model Session {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purchaseId     String    @unique
+  purchase       Purchase  @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  status         String    @default("onboarding")
+  onboardingData Json?
+  interviewData  Json?
+  voiceSamples   String?
+  generatedDocs  Json?
+  approvedDocs   Json?
+  downloadUrl    String?
+  downloadExpiry DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}

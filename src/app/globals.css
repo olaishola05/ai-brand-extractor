@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/*
+  Brand System Builder tokens — keep in sync with src/lib/design-tokens.ts
+  and resources/design/brand-system-builder.md
+*/
+@theme {
+  --color-primary: #392467;
+  --color-navy: #0f172a;
+  --color-white: #ffffff;
+  --color-surface: #f7f7f9;
+  --color-muted: #64748b;
+  --color-border: #e2e8f0;
+  --color-success: #16a34a;
+  --color-danger: #dc2626;
+  --color-background: #ffffff;
+  --color-foreground: #0f172a;
+
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, "Times New Roman",
+    serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+}
