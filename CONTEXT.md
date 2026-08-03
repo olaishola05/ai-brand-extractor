@@ -2,8 +2,8 @@
 
 **Repo folder:** `ai-brand-extractor`  
 **Product name:** Brand System Builder  
-**Status:** Phase 1 complete — foundation ready; next Phase 2 (landing + legal)  
-**Last updated:** July 2026
+**Status:** Phase 2 polish on branch — landing + legal + social proof/closing CTA/mobile; next ship PR then Phase 3  
+**Last updated:** August 2026
 
 ---
 
@@ -92,12 +92,13 @@ Output is AI-ready markdown for Claude, Cursor, Copilot, and similar tools.
 | July 2026 | Async generation + streamed interview | Serverless timeouts + UX |
 | July 2026 | Cron for abandonment; legal routes; free→paid handoff | P0/P1 ship readiness |
 | July 2026 | Plan amended with P0/P1 gaps | See plan header |
+| August 2026 | Landing social proof = founder + template slots; screenshots after UI | Honest pre-launch trust; no fake customers |
 
 ---
 
 ## Current phase
 
-**Plan complete and amended.** Next: atomic tasks for Phase 1.
+**Phase 2 landing + legal** complete on `feature/phase-2-landing-legal` (incl. polish). Ship PR → `dev`, then Phase 3 free onboarding.
 
 ### Done
 - [x] PRD v2
@@ -105,11 +106,18 @@ Output is AI-ready markdown for Claude, Cursor, Copilot, and similar tools.
 - [x] Context + agent pointers
 - [x] 11-phase plan + P0/P1 amendments
 - [x] Resource stubs (templates, prompts, email, copy)
+- [x] Phase 1 foundation (merged to `dev`)
+- [x] Phase 2 landing, legal, cookie consent, social proof templates, mobile polish
 
 ### Next
-1. **`/agent-plan`** on Phase 1 → `task.md`
-2. Implement Phase 1 with **`/agent-code`** + TDD
-3. Continue phase-by-phase
+1. Commit + phase4 sign-off + PR Phase 2 → `dev`
+2. **`/agent-plan`** on Phase 3 free onboarding → `task.md`
+3. Implement Phase 3+ with TDD
+
+### Marketing asset follow-ups (not Phase 2 blockers)
+- Capture **real product screenshots** after interview/review UI exists; swap into hero preview
+- Fill **testimonial / logo** slots in `src/content/landing.ts` when real and permitted
+- Set `SOCIAL_LINKS` hrefs when profiles are live
 
 ---
 

@@ -667,14 +667,18 @@ Response: { sent: true }
 
 ### Landing page sections (in order)
 1. Navigation: logo, pricing, login, Get Started CTA
-2. Hero: headline, sub-headline, primary CTA, product preview image
+2. Hero: headline, sub-headline, primary CTA, product preview (animated mock at launch; replace with real product screenshots after interview/review UI ships)
 3. Problem: 3 pain points described simply
 4. How it works: 4 step visual breakdown
 5. What you get: list of 8 documents with brief descriptions
 6. Who it is for: 3 user types with brief descriptions
-7. Pricing: single price card, $49, what is included, CTA
-8. FAQ: 6 to 8 common questions
-9. Footer: privacy, terms, contact, social links
+7. Social proof: founder story at launch; testimonials and logos when available (content slots in `src/content/landing.ts`)
+8. Pricing: free vs $49 side by side, what is included, CTAs, refund trust note
+9. FAQ: 6 to 8 common questions
+10. Closing CTA: dual free/paid CTAs
+11. Footer: privacy, terms, refund, contact, social links (when profiles are live)
+
+**Post-UI asset workflow:** After core product surfaces exist (interview, review, download), capture real screenshots of the live UI and swap them into the hero preview (and any secondary marketing visuals). Do not invent customer logos or quotes; fill testimonial slots only with permission.
 
 ### Interview interface
 - Full screen, distraction-free
