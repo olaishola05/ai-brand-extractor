@@ -27,3 +27,147 @@ body {
   color: var(--color-foreground);
   font-family: var(--font-sans);
 }
+
+/* -------------------------------------------------------------------------- */
+/* Landing motion (subtle; disabled under prefers-reduced-motion)             */
+/* -------------------------------------------------------------------------- */
+
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.55s ease,
+    transform 0.55s ease;
+}
+
+.scroll-reveal--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.cta-lift {
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.cta-lift:hover {
+  transform: translateY(-1px);
+}
+
+.cta-lift:active {
+  transform: translateY(0);
+}
+
+.hero-preview-panel {
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease;
+}
+
+.hero-preview-panel--in {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.hero-preview-panel--out {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+  pointer-events: none;
+}
+
+.hero-preview-panel--hidden {
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+  pointer-events: none;
+}
+
+.hero-preview-panel--rise {
+  animation: hero-rise 0.55s ease both;
+}
+
+.hero-preview-line {
+  animation: hero-type-soft 2s ease both;
+}
+
+.hero-preview-line--delay {
+  animation-delay: 0.35s;
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes hero-type-soft {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.faq-answer {
+  animation: faq-open 0.25s ease;
+}
+
+@keyframes faq-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.site-header {
+  transition:
+    box-shadow 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .site-header {
+    transition: none;
+  }
+
+  .cta-lift,
+  .cta-lift:hover,
+  .cta-lift:active {
+    transition: none;
+    transform: none;
+  }
+
+  .hero-preview-panel,
+  .hero-preview-panel--rise,
+  .hero-preview-line,
+  .faq-answer {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .hero-preview-panel--in,
+  .hero-preview-panel--out,
+  .hero-preview-panel--hidden {
+    transform: none;
+  }
+}

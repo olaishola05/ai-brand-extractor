@@ -1,7 +1,8 @@
 # Active Task Tracker
 
 **Project:** Brand System Builder  
-**Last updated:** July 2026  
+**Last updated:** August 2026  
+**Branch:** `feature/phase-2-landing-legal` (from `dev`)
 
 ---
 
@@ -9,107 +10,137 @@
 
 | Phase | Status | Notes |
 | --- | --- | --- |
-| Inception / PRD | Done | `brand-system-builder-prd-v2.md` |
-| Design system | Done | `resources/design/brand-system-builder.md` |
-| PRD → multi-phase plan | Done | `plans/brand-system-builder.md` |
-| Plan P0/P1 amendments | Done | Tokens, currency, jobs, legal, free→paid, templates, ops |
-| Resource stubs + anti-leak skeletons | Done | `resources/templates/` skeletons; founder fill in `examples/` |
-| Atomic tasks for Phase 1 | **Done** | 1.1–1.7 complete |
-| Implementation | **Phase 1 done** | Ready for Phase 2 agent-plan |
+| Phase 1 foundation | **Done** | Merged to `dev` via PR #1 |
+| Atomic tasks for Phase 2 | **Done** | 2.1–2.8 + polish 2.9–2.14 |
+| Phase 2 implementation | **Done** | Ready to PR into `dev` |
+| Phase 3+ | Not started | After Phase 2 merge |
 
 ---
 
 ## Current focus
 
-**Phase 1:** Project foundation + design tokens + content stubs — **complete**  
-**Source:** `plans/brand-system-builder.md` — Phase 1  
+**Phase 2:** Landing page + legal shells — **complete** (incl. polish)  
+**Source:** `plans/brand-system-builder.md` — Phase 2  
+**Branch:** `feature/phase-2-landing-legal`
 
-**Next:** `/agent-plan` on **Phase 2** (landing + legal shells), then implement
-
----
-
-## Phase 1 acceptance criteria (from plan)
-
-- [ ] App starts locally with documented env vars and local Postgres (`DATABASE_URL`)
-- [ ] `.env.example` lists all required secrets/config including Lemon, Paystack NGN prices, dual webhooks
-- [ ] Prisma schema includes FreeLead, User, AuthSession, Purchase, Session with provider-agnostic payment fields
-- [ ] Design tokens (primary purple, navy, fonts) applied globally
-- [ ] Base layout shell renders without errors
-- [ ] Resource stubs exist: templates, prompts, email list, product voice
-- [ ] Targeted foundation tests pass (e.g. health/config smoke)
+**Next:** Commit / phase4 sign-off / PR → `dev`, then `/agent-plan` Phase 3
 
 ---
 
-## Phase 1 tasks (ordered) — **proposed**
+## Phase 2 acceptance criteria (from plan)
 
-### 1.1 — Scaffold Next.js app + Vitest — **Done**
+- [x] Landing matches design system (typography, colors, marketing mode)
+- [x] Free and paid CTAs navigate to the correct entry routes
+- [x] Pricing clearly shows free tier vs $49 one-time (USD list price)
+- [x] Social proof section (founder story + testimonial/logo templates)
+- [x] Closing CTA band after FAQ
+- [x] Footer links to privacy, terms, refund, contact (social when live)
+- [x] Legal pages render at `/privacy`, `/terms`, `/refund`
+- [x] Cookie consent present on marketing pages
+- [x] Page is responsive (incl. mobile) and meets basic performance expectations from PRD
 
-- **What:** Create Next.js (App Router) + TypeScript + Tailwind app at repo root; add Vitest (+ React Testing Library as needed); scripts `dev`, `build`, `test`; minimal `README` local-run section (or root README if missing). Prefer stack from `CONTEXT.md` (Next 14+; read local Next docs under `node_modules` before non-standard APIs).
-- **Tests:** Smoke that Vitest runs a trivial `true`/config test; package scripts present.
-- **Files (approx):** `package.json`, `tsconfig.json`, `next.config.*`, `tailwind.config.*`, `postcss.config.*`, `vitest.config.*`, `app/` entry, `README.md`
-- **Covers:** App starts locally (partial — no DB yet)
-- **Done notes:** Next.js 15.5 + React 19 + Tailwind 4 + Vitest 3; app under `src/app/`; `@/*` → `src/*`; `tests/scaffold.test.ts` green; fonts still default Geist (product fonts in 1.4)
+---
 
-### 1.2 — Local DB config + `.env.example` — **Done**
+## Phase 2 tasks (ordered) — **proposed**
 
-- **What:** Comprehensive `.env.example` for: `DATABASE_URL` (points at **existing local Postgres** — user already runs Postgres, often via their own Docker container), BetterAuth secrets, Anthropic, Lemon Squeezy (keys + product/variant IDs), Paystack (keys + `PAYSTACK_PRICE_FULL_NGN` / `PAYSTACK_PRICE_REFRESH_NGN`), dual webhook secrets/paths, Resend, Vercel Blob, PostHog, Sentry, free-token signing secret, public app URL. README: set `DATABASE_URL` to local Postgres; prod uses a standard Postgres URL (Neon preferred; any Postgres host works — **no Supabase/app lock-in**). **Skip shipping `docker-compose.yml`** unless we later want an optional one-click for other contributors.
-- **Tests:** Unit test that required env key names are listed in `.env.example` (string/file assert — no real secrets).
-- **Files:** `.env.example`, README notes, `src/lib/env-keys.ts`, `tests/env-keys.test.ts`
-- **Covers:** Documented env vars; `.env.example` AC; local DB via user’s existing Postgres
-- **Done notes:** Canonical key list in `src/lib/env-keys.ts`; no `docker-compose.yml`; dual PSP + NGN prices documented
+### 2.1 — Landing content module — **Done**
 
-### 1.3 — Prisma schema + client (core models) — **Done**
+- **What:** Centralize marketing copy/constants in `src/lib/` or `src/content/` (signature, problem points, how-it-works steps, free vs paid doc lists, who-it’s-for, pricing bullets, FAQ Q&As, contact mailto). Price list **$49 USD** / free tier labels. Voice from `resources/copy/voice.md` (no em dashes).
+- **Tests:** Assert key strings (signature, “Try it free”, “$49”, free 3 docs / paid 8 docs) and route targets `/free/start`, `/signup`.
+- **Files:** `src/content/landing.ts`, `tests/landing-content.test.ts`
+- **Covers:** Pricing clarity (data), CTA destinations (data)
+- **Done notes:** FREE/PAID CTAs, 3 vs 8 docs, 7 FAQ items, contact mailto placeholder
 
-- **What:** Init Prisma; schema for:
-  - `FreeLead` — PRD fields + `convertedToUserId`, statuses aligned with free arc
-  - `User` — email, name, auth fields BetterAuth will need, **`country`** for payment routing
-  - `AuthSession` (or BetterAuth-compatible tables if scaffold requires — prefer PRD shape + note BetterAuth adapter in later phase)
-  - `Purchase` — **provider-agnostic** (not Lemon-only): `provider`, `providerOrderId`, unique `(provider, providerOrderId)`, `type` (`full`|`refresh`), `amount`, `currency`, `status`
-  - `Session` — paid run linked to `purchaseId` / `userId`, onboarding/interview/docs JSON fields, status enum arc
-  - Initial migration + `prisma generate`
-- **Tests:** Schema validates (`prisma validate` in test script or file presence + required field names asserted); optional unit test mapping payment field names.
-- **Files:** `prisma/schema.prisma`, `prisma/migrations/20260731210000_init/`, `src/lib/db.ts`, `tests/prisma-schema.test.ts`
-- **Covers:** Prisma models AC
-- **Done notes:** Prisma **6.19** (pinned; Prisma 7 breaks classic `url` in schema). Client: `src/lib/db.ts`. Migrate when Postgres is up: `npx prisma migrate deploy`.
+### 2.2 — Hero + problem + how-it-works sections — **Done**
 
-### 1.4 — Design tokens + fonts — **Done**
+- **What:** Marketing section components using design tokens (`font-display`, `text-navy`, `bg-primary`, surface). Hero: signature, support line, dual CTAs (`Link`), product preview placeholder. Problem: 3 pain points. How it works: 4 steps.
+- **Tests:** RTL render: dual CTAs present with correct `href`s; section landmarks/headings.
+- **Files:** `src/components/landing/{hero,problem,how-it-works}-section.tsx`, page wired, tests
+- **Covers:** Design system marketing mode (partial); dual CTAs
 
-- **What:** Map locked design tokens into Tailwind/CSS variables: primary `#392467`, navy `#0F172A`, white, surface, muted, border, success, danger; load **Fraunces** + **Plus Jakarta Sans** (next/font or equivalent); export shared token constants if useful for tests.
-- **Tests:** Token constant values match design system hex codes.
-- **Files:** `src/app/globals.css`, `src/lib/design-tokens.ts`, `src/app/layout.tsx`, `tests/design-tokens.test.ts`
-- **Covers:** Design tokens AC
-- **Done notes:** Tailwind v4 `@theme` colors (`bg-primary`, `text-navy`, …); `font-display` / `font-sans`; Geist removed
+### 2.3 — What you get + who it’s for + pricing — **Done**
 
-### 1.5 — Base layout shell — **Done**
+- **What:** Free 3 docs vs paid 8 docs comparison; three audience cards; side-by-side pricing (free vs $49 one-time USD). No gateway picker; optional FAQ-style note later for NG local payment methods.
+- **Tests:** RTL: free vs $49 visible; paid CTA still routes to `/signup`.
+- **Files:** `what-you-get`, `who-for`, `pricing` sections + tests
+- **Covers:** Pricing AC; what-you-get
 
-- **What:** Root layout applies fonts + tokens; minimal marketing shell (header placeholder with product name, main, footer with privacy/terms/refund link stubs as `#` or routes not yet built); home page renders shell without crash (placeholder content only — full landing is Phase 2).
-- **Tests:** Component/render smoke for layout or home (RTL); optional Playwright not required.
-- **Files:** `src/components/layout/{marketing-shell,site-header,site-footer}.tsx`, root layout/page, `tests/marketing-shell.test.tsx`
-- **Covers:** Base layout shell AC
-- **Done notes:** Legal hrefs `/privacy` `/terms` `/refund` (pages Phase 2); dual CTA stubs on home
+### 2.4 — FAQ + assemble landing page — **Done**
 
-### 1.6 — Health / config foundation smoke — **Done**
+- **What:** FAQ (6–8 items; accessible accordion or disclosure pattern). Compose full landing on `src/app/page.tsx` in PRD section order. Wire header anchors (`/#pricing`, etc.) if needed. Subtle motion only if cheap; respect `prefers-reduced-motion`.
+- **Tests:** FAQ expands/shows answers; page includes all major section headings.
+- **Files:** `faq-section.tsx`, full `page.tsx`, `tests/landing-faq.test.tsx`
+- **Covers:** Landing complete assembly; design system
 
-- **What:** `GET /api/health` (or `/api/healthz`) returns ok JSON; optional light DB ping when `DATABASE_URL` set; document in README: ensure local Postgres is up → copy `.env.example` → set `DATABASE_URL` → `npx prisma migrate` → `npm run dev`.
-- **Tests:** Health route unit/integration test (mocked or node request to handler); confirm foundation suite is target-runnable: `npx vitest run path/to/...`
-- **Files:** `src/lib/health.ts`, `src/app/api/health/route.ts`, `tests/health.test.ts`, README
-- **Covers:** Targeted foundation tests AC; app starts with documented env
-- **Done notes:** 200 ok / 503 degraded; DB `up` | `down` | `skipped`
+### 2.5 — Footer + contact polish — **Done**
 
-### 1.7 — Resource stubs completeness check — **Done**
+- **What:** Ensure footer has privacy, terms, refund, **contact** (mailto from content module). Align header primary CTA with product voice.
+- **Tests:** Footer links `href`s for `/privacy`, `/terms`, `/refund`, contact.
+- **Files:** `site-footer.tsx`, `site-header.tsx`, marketing-shell test
+- **Covers:** Footer links AC
 
-- **What:** Confirm (and fill only if missing) stubs: `resources/templates/*` skeletons + README, `resources/prompts/` README + **placeholder prompt files** listed in prompts README (`interview-strategist.md`, `voice-detection.md`, `document-generation.md`, `brand-boundaries.md`), `resources/email/README.md`, `resources/copy/voice.md`. Do **not** pull founder examples into generation paths.
-- **Tests:** File-existence test for required resource paths (fail if a required stub is missing).
-- **Files:** four prompt stubs, `src/lib/resource-paths.ts`, `tests/resource-stubs.test.ts`
-- **Covers:** Resource stubs AC
-- **Done notes:** Anti-leak asserts examples quarantine; generation templates at templates root
+### 2.6 — Legal page shell + three routes — **Done**
 
-### Deferred from Phase 1 (optional plan items)
+- **What:** Shared legal layout (title, last-updated, back to home). Pages `/privacy`, `/terms`, `/refund` with real-or-clearly-marked-**draft** copy (digital goods / one-time purchase; no card data stored; data retention high-level from PRD). Marketing shell already wraps via root layout.
+- **Tests:** Integration/route or RTL: each page renders title; links from footer still valid.
+- **Files:** `src/content/legal.ts`, `LegalPage`, three app routes, tests
+- **Covers:** Legal routes AC
 
-- **Sentry init** — defer to polish / Phase 11 unless trivial stub lands with 1.1
-- **BetterAuth full wiring** — Phase 4 (schema must leave room / compatible tables in 1.3)
-- **Shadcn component install wave** — install base `components.json` + button in 1.1 or 1.5 if needed; no full library pass
-- **Landing page content** — Phase 2
+### 2.7 — Cookie consent banner (marketing) — **Done**
+
+- **What:** Cookie consent banner on marketing layout (dismissible; localStorage or cookie preference). Wire **PostHog stub**: only init / load analytics after accept (or document “analytics deferred until consent”); use `NEXT_PUBLIC_POSTHOG_*` from env when present. No dark patterns; clear Accept / Decline (or essential-only).
+- **Tests:** Banner renders; after accept, preference stored; after decline, no fake “accepted” state.
+- **Files:** `cookie-consent.tsx`, `src/lib/analytics.ts`, marketing shell, tests + RTL cleanup in setup
+- **Covers:** Cookie consent AC
+
+### 2.8 — Landing + legal integration smoke — **Done**
+
+- **What:** Integration-style tests: free CTA → `/free/start`, paid CTA → `/signup`, footer → three legal paths. Optional lightweight responsive class/smoke (not full browser matrix). README note: landing is live on `/`.
+- **Tests:** Single focused suite (RTL + Link hrefs / navigation contracts).
+- **Files:** `tests/landing-integration.test.tsx`, README tweak
+- **Covers:** CTA routes, legal routes, responsive “basic” bar for V1
+
+### 2.9 — Social proof + closing CTA + SEO content — **Done**
+
+- **What:** `LANDING_SOCIAL_PROOF` (founder + testimonial slots + logos), `LANDING_CLOSING_CTA`, `LANDING_SEO`, `SOCIAL_LINKS`, pricing refund note.
+- **Tests:** `tests/landing-content.test.ts`
+- **Files:** `src/content/landing.ts`
+
+### 2.10 — Social proof section UI — **Done**
+
+- **What:** Founder story + template testimonial slots + logo empty state; placed before pricing.
+- **Tests:** `tests/landing-social-proof.test.tsx`
+- **Files:** `social-proof-section.tsx`, `page.tsx`
+
+### 2.11 — Closing CTA section UI — **Done**
+
+- **What:** Navy band after FAQ with dual full-width-on-mobile CTAs.
+- **Tests:** `tests/landing-closing-cta.test.tsx`
+- **Files:** `closing-cta-section.tsx`, `page.tsx`
+
+### 2.12 — Footer social + pricing refund + SEO metadata — **Done**
+
+- **What:** Live social links only when href set; refund note under pricing; absolute landing metadata/OG/twitter.
+- **Tests:** marketing-shell + mid sections + content
+- **Files:** footer, pricing, layout, page
+
+### 2.13 — Mobile polish — **Done**
+
+- **What:** Tighter padding, stacked CTAs, sticky header overflow, touch-friendly targets, truncated mobile header CTA with aria-label.
+- **Files:** header, hero, sections
+
+### 2.14 — Docs: screenshot / proof workflow — **Done**
+
+- **What:** PRD section order + post-UI screenshot note; plan Phase 2 AC; CONTEXT follow-ups.
+- **Files:** PRD, plan, CONTEXT, task.md
+
+### Deferred / out of Phase 2
+
+- Real PostHog dashboard events map → Phase 10
+- Live `/free/start` and `/signup` pages → Phases 3–4 (links may 404 until then — correct)
+- **Real product screenshots** → after interview/review UI; swap into hero preview
+- **Real testimonials / logos** → fill content slots when permitted
+- Shadcn full install wave → only if a component is needed for FAQ/accordion
 
 ---
 
@@ -117,46 +148,46 @@
 
 | Criterion | Tasks |
 | --- | --- |
-| App starts + local Postgres via DATABASE_URL | 1.1, 1.2, 1.6 |
-| `.env.example` complete | 1.2 |
-| Prisma core models | 1.3 |
-| Design tokens + fonts | 1.4 |
-| Base layout shell | 1.5 |
-| Resource stubs | 1.7 (templates already largely done) |
-| Foundation tests | 1.2, 1.3, 1.4, 1.6, 1.7 |
+| Design system marketing mode | 2.2, 2.3, 2.4 |
+| Free/paid CTAs correct routes | 2.1, 2.2, 2.8, 2.11 |
+| Pricing free vs $49 USD | 2.1, 2.3, 2.12 |
+| Social proof / founder + templates | 2.9, 2.10 |
+| Closing CTA | 2.11 |
+| Footer privacy/terms/refund/contact | 2.5, 2.8, 2.12 |
+| Legal pages render | 2.6, 2.8 |
+| Cookie consent | 2.7 |
+| Responsive / mobile | 2.4, 2.8, 2.13 |
 
 ---
 
 ## Complexity
 
-**Medium** — greenfield scaffold + schema decisions (Purchase provider fields, BetterAuth table compatibility).
+**Medium** — mostly UI/content; cookie/analytics needs careful consent gating.
 
-## External dependencies (user machine)
+## External dependencies
 
-- Node.js LTS (already installed)
-- Local Postgres already available (user-managed; often Dockerized by user — app only needs `DATABASE_URL`)
-- Prod: any standard Postgres (Neon recommended in plan; portable Prisma URL — no Supabase requirement)
-- No real PSP/AI keys required for Phase 1 unit tests (placeholders in `.env`)
+- None required beyond existing stack
+- PostHog keys optional in `.env` for real init later
 
 ---
 
 ## Completed recently
 
-- [x] PRD, design, initial 11-phase plan
-- [x] Payment port + routing policy locked
-- [x] P0/P1 plan amendments applied
-- [x] Resource stubs + template skeletons (anti-leak option 2)
-- [x] CONTEXT / AGENTS / design docs
-- [x] Phase 1 atomic task breakdown
-- [x] **1.1** Scaffold Next.js + Vitest (`src/` + `@/*`)
-- [x] **1.2** `.env.example` + env-keys test
-- [x] **1.3** Prisma schema + client (provider-agnostic Purchase)
-- [x] **1.4** Design tokens + Fraunces / Plus Jakarta Sans
-- [x] **1.5** Base marketing layout shell
-- [x] **1.6** `GET /api/health` + README smoke path
-- [x] **1.7** Resource stubs + prompt placeholders + anti-leak checks
-- [x] **Phase 1 complete**
+- [x] Phase 1 merged to `dev` (PR #1)
+- [x] Branch `feature/phase-2-landing-legal` created
+- [x] Phase 2 atomic task breakdown
+- [x] Phase 2 tasks approved
+- [x] **2.1** Landing content module
+- [x] **2.2** Hero + problem + how-it-works
+- [x] **2.3** What you get + who + pricing
+- [x] **2.4** FAQ + full landing assembly
+- [x] **2.5** Footer contact + header polish
+- [x] **2.6** Legal pages (privacy, terms, refund drafts)
+- [x] **2.7** Cookie consent + PostHog stub
+- [x] **2.8** Landing integration smoke
+- [x] **2.9–2.14** Polish: social proof, closing CTA, SEO, mobile, docs
+- [x] **Phase 2 complete** (incl. polish)
 
 ## Blocked / waiting
 
-- Apply migrations when local Postgres is reachable (`npx prisma migrate deploy`)
+- None (user: commit, phase4 sign-off, PR to `dev`)

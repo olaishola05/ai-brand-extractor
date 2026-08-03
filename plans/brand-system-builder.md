@@ -174,17 +174,21 @@ Scaffold the application (Next.js + TypeScript + Tailwind + Shadcn), Docker Post
 
 ### What to build
 
-Marketing landing page per design system and PRD FR-01: hero with signature statement, problem, how it works, what you get (3 vs 8 docs), who it is for, pricing side by side, FAQ, footer. Dual CTAs to free and paid entry. **Legal routes** `/privacy`, `/terms`, `/refund` with real (or clearly marked draft) copy. Cookie consent banner wired for PostHog on marketing layout. Pricing shows **$49 USD** globally; FAQ may mention local payment methods for NG without a gateway picker.
+Marketing landing page per design system and PRD FR-01: hero with signature statement, problem, how it works, what you get (3 vs 8 docs), who it is for, **social proof** (founder story + testimonial/logo slots), pricing side by side, FAQ, **closing CTA**, footer. Dual CTAs to free and paid entry. **Legal routes** `/privacy`, `/terms`, `/refund` with real (or clearly marked draft) copy. Cookie consent banner wired for PostHog on marketing layout. Pricing shows **$49 USD** globally; FAQ may mention local payment methods for NG without a gateway picker. Landing SEO/OG metadata. Mobile-optimized marketing layout.
+
+**Deferred assets (not blocking Phase 2):** Real product screenshots replace the animated hero preview after interview/review UI exists (team captures from the running app). Real testimonials/logos fill content slots when available; no fabricated social proof.
 
 ### Acceptance criteria
 
 - [ ] Landing matches design system (typography, colors, marketing mode)
 - [ ] Free and paid CTAs navigate to the correct entry routes
 - [ ] Pricing clearly shows free tier vs $49 one-time (USD list price)
-- [ ] Footer links to privacy, terms, refund, contact
+- [ ] Social proof section present (founder story; testimonial/logo templates)
+- [ ] Closing CTA band after FAQ
+- [ ] Footer links to privacy, terms, refund, contact (social when live)
 - [ ] Legal pages render at `/privacy`, `/terms`, `/refund`
 - [ ] Cookie consent present on marketing pages
-- [ ] Page is responsive and meets basic performance expectations from PRD
+- [ ] Page is responsive (including mobile) and meets basic performance expectations from PRD
 
 ---
 

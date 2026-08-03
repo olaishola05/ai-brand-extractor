@@ -4,7 +4,7 @@ AI-powered app that guides users through a brand discovery interview and produce
 
 > **Signature:** From blank slate to brand system — in one session.
 
-**Status:** Phase 1 foundation in progress.  
+**Status:** Phase 2 landing + legal on `/` (entry flows land in later phases).  
 **PRD:** `brand-system-builder-prd-v2.md`  
 **Plan:** `plans/brand-system-builder.md`  
 **Design:** `resources/design/brand-system-builder.md`  
@@ -48,7 +48,14 @@ npx prisma migrate deploy
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000) for the **marketing landing**.
+
+| Path | What |
+| --- | --- |
+| `/` | Full landing (hero → FAQ) |
+| `/privacy`, `/terms`, `/refund` | Draft legal pages |
+| `/api/health` | Health JSON |
+| `/free/start`, `/signup` | CTAs point here (pages in later phases) |
 
 **Health smoke** (app up; DB `up` if `DATABASE_URL` works, else `skipped`/`down`):
 
@@ -84,6 +91,7 @@ npx vitest run tests/scaffold.test.ts
 npx vitest run tests/env-keys.test.ts
 npx vitest run tests/health.test.ts
 npx vitest run tests/resource-stubs.test.ts
+npx vitest run tests/landing-integration.test.tsx
 ```
 
 ## Project layout (high level)
